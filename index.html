@@ -100,6 +100,9 @@ section.page{margin:clamp(28px,4vw,48px) 0}
 .order-note .on1{display:inline-flex;gap:8px;align-items:center}
 .form-msg{margin:10px 0 0;font-weight:600;font-size:15px;min-height:1.4em}
 .form-msg.ok{color:var(--green-ink)}.form-msg.err{color:#B42318}
+.field-err{display:block;margin-top:2px;font-size:13px;font-weight:600;line-height:1.35;color:#B42318}
+.field-err:empty{display:none}
+.final .field-err{margin-top:0;color:#FFB4AB}
 
 /* figure */
 .figure{padding:clamp(18px,2.4vw,30px);display:flex;flex-direction:column;gap:14px;background:linear-gradient(var(--paper),var(--paper)) padding-box}
@@ -402,6 +405,9 @@ footer nav a:hover{color:var(--blue-ink);text-decoration:underline}
             <button class="btn btn-go" type="submit">Get my free audit</button>
           </div>
           <input type="hidden" name="_subject" value="New audit request (hero form) - Quiet Studio">
+          <input type="hidden" name="_template" value="table">
+          <input type="hidden" name="_captcha" value="false">
+          <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off" aria-hidden="true">
           <p class="form-msg" role="status" aria-live="polite"></p>
           <p class="order-note">
             <span class="on1"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0B7D5E" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>A short video of what's costing you calls, in 48 hours.</span>
@@ -659,7 +665,9 @@ footer nav a:hover{color:var(--blue-ink);text-decoration:underline}
       </div>
       <input type="hidden" name="plan" id="f-plan" value="">
       <input type="hidden" name="_subject" value="New audit request - Quiet Studio">
-      <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off">
+      <input type="hidden" name="_template" value="table">
+      <input type="hidden" name="_captcha" value="false">
+      <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off" aria-hidden="true">
       <button class="btn btn-go" type="submit">Send my audit request</button>
       <p class="form-msg" role="status" aria-live="polite"></p>
       <p class="privacy">We only use your details to send your audit and reply to you.</p>
@@ -727,30 +735,46 @@ document.documentElement.classList.add('js');
   // active tab on scroll
   var links=[].slice.call(document.querySelectorAll('#tabs a'));
   var so=('IntersectionObserver' in window)?new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){links.forEach(function(l){l.setAttribute('aria-current',l.getAttribute('href')==='#'+e.target.id);});}});},{rootMargin:'-45% 0px -50% 0px'}):null;
-  if(so)links.forEach(function(l){var t=document.querySelector(l.getAttribute('href'));t&&so.observe(t);});
+  if(so)links.forEach(function(l){var h=l.getAttribute('href');if(!h||h.charAt(0)!=='#')return;var t=document.getElementById(h.slice(1));t&&so.observe(t);});
 
-  // forms -> FormSubmit (activate once via the email it sends)
-  var ENDPOINT='https://formsubmit.co/ajax/ajmdapetilla.06@gmail.com';
-  function wire(form,okText){
-    var msg=form.querySelector('.form-msg'),btn=form.querySelector('button[type=submit]');
+  // forms -> FormSubmit. Paste the random string from FormSubmit's activation email here:
+  var FORM_ENDPOINT='https://formsubmit.co/ajax/FORMSUBMIT_RANDOM_STRING';
+  var OK_TEXT='Got it. Your audit video will be in your inbox within 48 hours.';
+  var ERR_HTML='That didn’t send. Please <a href="https://wa.me/639605197762" target="_blank" rel="noopener">message us on WhatsApp</a> and we’ll get your audit started.';
+  var EMAIL_RE=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+  function fieldError(i){
+    var v=i.value.trim();
+    if(!v){return i.type==='email'?'Enter your email so we can send the video.':i.name==='website'?'Enter your website address.':'This field is required.';}
+    if(i.type==='email'&&!EMAIL_RE.test(v))return 'Enter a valid email, like you@company.com.';
+    return '';
+  }
+  function wire(form){
+    var msg=form.querySelector('.form-msg'),btn=form.querySelector('button[type=submit]'),label=btn.textContent;
+    var fields=[].slice.call(form.querySelectorAll('[required]'));
+    fields.forEach(function(i,n){
+      var e=document.createElement('small');e.className='field-err';e.id=form.id+'-err-'+n;e.setAttribute('aria-live','polite');
+      i.insertAdjacentElement('afterend',e);i.setAttribute('aria-describedby',e.id);i._err=e;
+      i.addEventListener('input',function(){if(i.getAttribute('aria-invalid')==='true'&&!fieldError(i)){i.removeAttribute('aria-invalid');e.textContent='';}});
+    });
     form.addEventListener('submit',function(ev){
-      ev.preventDefault();msg.className='form-msg';msg.textContent='';
+      ev.preventDefault();
+      if(btn.disabled)return;
+      msg.className='form-msg';msg.textContent='';
       var bad=null;
-      form.querySelectorAll('[required]').forEach(function(i){var v=i.value.trim();var ok=v&&(i.type!=='email'||/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v));i.setAttribute('aria-invalid',!ok);if(!ok&&!bad)bad=i;});
-      if(bad){msg.classList.add('err');msg.textContent=bad.type==='email'?'Please enter a valid email so we can send your video.':'Please fill in the highlighted field.';bad.focus();return;}
-      var data={};new FormData(form).forEach(function(v,k){data[k]=v;});
-      if(data._honey)return;
-      var label=btn.textContent;btn.disabled=true;btn.textContent='Sending…';
-      fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(data)})
-        .then(function(r){if(!r.ok)throw new Error();return r.json();})
-        .then(function(){form.reset();msg.classList.add('ok');msg.textContent=okText;})
-        .catch(function(){msg.classList.add('err');msg.innerHTML='That didn’t send. Please email <a href="mailto:ajmdapetilla.06@gmail.com">ajmdapetilla.06@gmail.com</a> or message us on <a href="https://wa.me/639605197762">WhatsApp</a>.';})
+      fields.forEach(function(i){var t=fieldError(i);i._err.textContent=t;if(t){i.setAttribute('aria-invalid','true');if(!bad)bad=i;}else{i.removeAttribute('aria-invalid');}});
+      if(bad){bad.focus();return;}
+      var data={};new FormData(form).forEach(function(v,k){data[k]=typeof v==='string'?v.trim():v;});
+      if(data._honey){form.reset();msg.classList.add('ok');msg.textContent=OK_TEXT;return;}
+      btn.disabled=true;btn.textContent='Sending…';
+      fetch(FORM_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(data)})
+        .then(function(r){if(!r.ok)throw new Error('http '+r.status);return r.json();})
+        .then(function(j){if(!j||String(j.success)!=='true')throw new Error((j&&j.message)||'not sent');form.reset();msg.classList.add('ok');msg.textContent=OK_TEXT;})
+        .catch(function(){msg.classList.add('err');msg.innerHTML=ERR_HTML;})
         .finally(function(){btn.disabled=false;btn.textContent=label;});
     });
-    form.querySelectorAll('input').forEach(function(i){i.addEventListener('input',function(){i.removeAttribute('aria-invalid');});});
   }
-  wire(document.getElementById('quickForm'),'Got it. Your audit video will be in your inbox within 48 hours.');
-  wire(document.getElementById('orderForm'),'Thanks! Your audit video will be in your inbox within 48 hours.');
+  wire(document.getElementById('quickForm'));
+  wire(document.getElementById('orderForm'));
 })();
 </script>
 </body>
