@@ -104,4 +104,6 @@ for(const[f,m]of[['#quickForm','#quickMsg'],['#orderForm','#orderMsg']]){const f
 req.forEach((i,n)=>{const e=document.createElement('small');e.className='err';e.id=form.id+n;i.after(e);i.setAttribute('aria-describedby',e.id);i._e=e;i.addEventListener('input',()=>{if(i.ariaInvalid==='true'&&!bad(i)){i.removeAttribute('aria-invalid');e.textContent=''}})});
 form.addEventListener('submit',async ev=>{ev.preventDefault();if(btn.disabled)return;msg.textContent='';const wrong=req.filter(i=>{const t=bad(i);i._e.textContent=t;t?i.setAttribute('aria-invalid','true'):i.removeAttribute('aria-invalid');return t});if(wrong.length)return wrong[0].focus();
 const data=Object.fromEntries(new FormData(form));if(data._honey)return;btn.disabled=true;btn.textContent='Sending…';try{const r=await fetch(URL_,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(data)});const j=await r.json();if(!r.ok||String(j.success)==='false')throw 0;form.reset();msg.textContent='Got it. Your audit video will be in your inbox within 48 hours.'}catch{msg.innerHTML='That didn’t send. Please <a href="https://wa.me/639605197762" target="_blank" rel="noopener">message us on WhatsApp</a> and we’ll get your audit started.'}btn.disabled=false;btn.textContent=label})}
-}</script></body></html>
+}</script><script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script>
+<script defer src="/_vercel/insights/script.js"></script>
+</body></html>
