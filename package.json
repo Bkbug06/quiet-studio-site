@@ -1,7 +1,0 @@
-{
-  "name": "kalinaw-site",
-  "private": true,
-  "type": "module",
-  "engines": { "node": ">=20" },
-  "dependencies": { "@anthropic-ai/sdk": "^1.25.0" }
-}
