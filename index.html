@@ -79,7 +79,7 @@ summary{transition:color .25s,translate .35s var(--ease)}details:not([open]) sum
 :is(.logo,.big):hover .dot{animation:hop .6s var(--ease)}@keyframes hop{40%{translate:0 -28px}}
 @media(max-width:600px){.fine .on b{translate:none}.m1.on .ph{translate:none}.m1.on .ph img{object-position:50% 40%}}
 }
-/* The hero stays put while its strands change shape and the portal opens; Work waits underneath, already in place. */
+/* The hero stays put while its strands change shape, close into one seam and part; Work waits underneath, already in place. */
 .from,.to{position:absolute;inset:0 0 auto;z-index:2;max-width:1440px;margin:auto;padding-inline:var(--g);pointer-events:none}.from li,.to li{position:absolute;white-space:nowrap;visibility:hidden}.from li{top:0;left:calc(var(--g) + var(--x)*(100% - 2*var(--g)));background:var(--white);color:var(--ink);padding:7px 15px;border-radius:99px;font-weight:600;font-size:clamp(15px,1.15vw,17px);rotate:var(--r2)}.to li{right:var(--g)}.to a{pointer-events:auto;display:block;color:var(--white);text-decoration:none;font:400 clamp(27px,2.6vw,42px)/1 var(--serif);padding:10px 0 11px;transition:color .25s}.to a:hover{color:var(--sea-mist)}
 .beat{position:absolute;z-index:2;left:var(--from-left,var(--g));font:400 clamp(27px,3.3vw,50px)/1.12 var(--serif);max-width:min(19em,100% - 2*var(--g));visibility:hidden;pointer-events:none}
 /* the same orange line runs through the page, looser at the start and level by the end */.thread{width:100vw;margin:0 calc(50% - 50vw) clamp(28px,4vw,56px);height:clamp(56px,8vw,112px)}.thread svg{display:block;width:100%;height:100%;overflow:visible;fill:none;stroke:var(--orange);stroke-width:5}.thread path{vector-effect:non-scaling-stroke}.end .thread{height:5px;margin-top:calc(var(--sec)*-.35);margin-bottom:calc(var(--sec)*.55)}
@@ -87,7 +87,7 @@ summary{transition:color .25s,translate .35s var(--ease)}details:not([open]) sum
 .gate.ready{background:var(--ink);height:calc(var(--h) + var(--s))}.gate.ready .hero{position:sticky;top:var(--top)}.gate.ready+#work{position:relative;z-index:1;margin-top:calc(var(--lift) - var(--c));scroll-margin-top:calc(-1*var(--c) - 24px);pointer-events:none}.gate.ready+#work::after{content:"";display:block;height:var(--c)}.gate.ready+#work .open{position:sticky;top:var(--head);pointer-events:auto;background:var(--page)}
 /* Scroll scenes run on the browser's own scroll timeline. Where it isn't supported the page is simply still. */
 @supports (animation-timeline:scroll()){@media(prefers-reduced-motion:no-preference){
-.gate.ready+#work .open{animation:open linear backwards;animation-timeline:scroll(root);animation-range:var(--from) var(--till)}.gate.ready+#work .open:has(:focus-visible){animation:none}@keyframes open{from{clip-path:circle(0 at var(--px) var(--py))}to{clip-path:circle(var(--rad) at var(--px) var(--py))}}
+.gate.ready+#work .open{animation:part linear backwards;animation-timeline:scroll(root);animation-range:var(--from) var(--till)}.gate.ready+#work .open>*{animation:arrive linear backwards;animation-timeline:scroll(root);animation-range:var(--from) var(--till)}.gate.ready+#work .open:has(:focus-visible),.gate.ready+#work .open:has(:focus-visible)>*{animation:none}/* @keyframes part is written by the script, from the same curve the lines follow */@keyframes arrive{0%,68%{opacity:0}92%{opacity:1}}
 .ba:not(.held){animation:wipe linear both;animation-timeline:view();animation-range:entry 70% cover 62%}.gate.ready+#work #holden:not(.held){animation-timeline:scroll(root);animation-range:var(--till) calc(var(--till) + 50vh);animation-name:wipe-first}@keyframes wipe-first{from{--p:62%}to{--p:26%}}@keyframes wipe{from{--p:92%}to{--p:26%}}
 @media(min-width:1001px){.mos article{transform-origin:50% 100%;animation:unfold linear backwards;animation-timeline:view();animation-range:entry 0% entry 60%}}@keyframes unfold{from{transform:perspective(1100px) rotateX(-14deg) scale(.94)}}
 .thread svg{animation:trace linear both;animation-timeline:view();animation-range:entry 40% cover 55%}.path svg{animation:trace linear both;animation-timeline:view();animation-range:entry 60% cover 58%}@keyframes trace{from{clip-path:inset(-20px 100% -20px 0)}to{clip-path:inset(-20px -20px -20px 0)}}.path{view-timeline:--path}.path i{animation:land linear both;animation-timeline:--path;animation-range:cover calc(18% + var(--i)*8%) cover calc(25% + var(--i)*8%)}@keyframes land{from{transform:scale(0)}}
@@ -180,7 +180,7 @@ const SAGE='#A8C6BB',ORANGE='#D66228',WHITE='#FFFFFF',N=44,TAIL=8,COUNT=20,LANES
 const looks=[[SAGE,6],[ORANGE,3],[WHITE,2.6],[ORANGE,2.6],[SAGE,3],[ORANGE,3]];
 const strands=Array.from({length:COUNT},(_,i)=>({color:looks[i%6][0],width:looks[i%6][1],lane:i/(COUNT-1)*2-1,home:rnd()*1.1-.55,a:.2+rnd()*.14,b:.08+rnd()*.1,f:.8+rnd()*.7,g:1.7+rnd()*1.1,p:rnd()*6.28,q:rnd()*6.28,v:.35+rnd()*.4,y:new Float32Array(N+TAIL+1),d:new Float32Array(N+1),s:new Float32Array(N+1)}));
 // Where each strand sits in the diagram, as shares of the visible height.
-strands.forEach((s,i)=>s.to={lane:i%LANES,from:.2+rnd()*.6,a:.05+rnd()*.08,b:.02+rnd()*.045,late:i/(COUNT-1)*.22});
+strands.forEach((s,i)=>s.to={side:i>>1,lane:i%LANES,from:.2+rnd()*.6,a:.05+rnd()*.08,b:.02+rnd()*.045,late:i/(COUNT-1)*.22});
 const tags=$$('.from li').map((el,n)=>{const s=strands[+el.dataset.strand];Object.assign(s.to,{a:.02,b:.008,slot:[.13,.31,.5,.68,.87][n]});return{el,s}}),serve=$$('.to li'),fades=[$('.pitch h1'),$('.pitch>div:last-child')];
 const laneAt=l=>.2+.165*l,ease3=x=>{const u=Math.min(1,x/.68);return u*u*(3-2*u)},smooth=x=>{x=Math.max(0,Math.min(1,x));return x*x*x*(x*(x*6-15)+10)};
 let drawn=strands,W=0,HT=0,join=0,mid=0,up=0,down=0,thin=1,sent=false,calm=0,shown=still.matches||window.introOn?1:0,calls=[],nextCall=1.6,time=0,morph=0,span=0,viewTop=0,view=0;
@@ -188,17 +188,22 @@ const xs=new Float32Array(N+TAIL+1);
 const measure=()=>{const h=hero.getBoundingClientRect(),r=rule.getBoundingClientRect(),stacked=innerWidth<=1000,dpr=Math.min(stacked?1.5:2,devicePixelRatio||1);W=h.width;HT=h.height;join=r.left-h.left-(stacked?0:20);mid=r.top-h.top+r.height/2;
 const above=parseFloat(getComputedStyle(rule).marginTop);up=stacked?above-6:mid-14;down=stacked?above-6:Math.min(HT-mid-24,mid*1.25);thin=stacked?.62:1;drawn=stacked?strands.slice(0,15):strands;
 const w=Math.round(W*dpr),ht=Math.round(HT*dpr);if(cv.width!==w||cv.height!==ht){cv.width=w;cv.height=ht}cx.setTransform(dpr,0,0,dpr,0,0)};
-// The hero is held in place for three stretches of scroll: the strands change shape, the diagram rests, then a portal opens onto the next section (see .gate in the CSS).
-const gate=$('.gate'),work=$('.open'),native=CSS.supports('animation-timeline:scroll()');let turn=0,hold=0,pin=0,pinAt=0,px=0,py=0,rad=0;
+// The hero is held in place for three stretches of scroll: the strands change shape, the diagram rests, then the lines close into one orange seam that splits across the middle and parts onto the next section (see .gate in the CSS).
+const gate=$('.gate'),work=$('.open'),native=CSS.supports('animation-timeline:scroll()');let turn=0,hold=0,pin=0,pinAt=0,py=0;
 // 100svh doesn't change when a phone's address bar slides away, so nothing jumps
 const ruler=document.body.appendChild(document.createElement('div'));ruler.style.cssText='position:absolute;top:0;height:100svh;visibility:hidden;pointer-events:none';
-const hinge=()=>{if(still.matches)return;const head=$('#hd').offsetHeight,h=hero.offsetHeight,vh=ruler.offsetHeight,small=innerWidth<=1000,top=Math.min(head,vh-h);view=Math.min(h,vh-head);viewTop=h-view;turn=Math.round(vh*(small?1:1.25));hold=Math.round(vh*.25);pin=Math.round(vh*(small?.5:.7));pinAt=head-top;px=W/2;py=view/2;rad=1.12*Math.hypot(px,py+(small?120:0));
-const from=pinAt+turn+hold;for(const[k,v]of Object.entries({h,s:turn+hold+pin,c:pin,top,head,lift:-view,from,till:from+pin,px,py,rad}))gate.parentNode.style.setProperty('--'+k,v+'px');gate.classList.add('ready');
+// The opening. Until SEAM the lines are still closing in; after it the two halves move apart, the middle slightly ahead of the ends.
+const SEAM=.4,curtain=document.head.appendChild(document.createElement('style'));
+const wide=(x,p)=>{const q=Math.max(0,(p-SEAM)/(1-SEAM)),t=Math.min(1,Math.max(0,q*1.16-.16*(x/W*2-1)**2));return{q,d:(py+12)*t*t*(3-2*t)}};
+const edge=(x,p,side)=>{const{q,d}=wide(x,p);return py+side*(d+Math.sin(Math.PI*q)*py*.05*Math.sin(x/W*7+(side>0?2:0))*Math.min(1,d/60))};
+const gap=p=>{if(p<=SEAM)return`polygon(${Array(34).fill(`0px ${py}px`).join()})`;const at=[...Array(17).keys()].map(i=>i/16*W),dot=(x,side)=>x.toFixed(1)+'px '+edge(x,p,side).toFixed(1)+'px';return`polygon(${[...at.map(x=>dot(x,-1)),...at.reverse().map(x=>dot(x,1))].join()})`};
+const hinge=()=>{if(still.matches)return;const head=$('#hd').offsetHeight,h=hero.offsetHeight,vh=ruler.offsetHeight,small=innerWidth<=1000,top=Math.min(head,vh-h);view=Math.min(h,vh-head);viewTop=h-view;turn=Math.round(vh*(small?1:1.25));hold=Math.round(vh*.25);pin=Math.round(vh*(small?.9:1.1));pinAt=head-top;py=view/2;
+const from=pinAt+turn+hold;for(const[k,v]of Object.entries({h,s:turn+hold+pin,c:pin,top,head,lift:-view,from,till:from+pin}))gate.parentNode.style.setProperty('--'+k,v+'px');gate.classList.add('ready');
+if(native)curtain.textContent='@keyframes part{'+Array.from({length:25},(_,i)=>{const p=i/24;return(p*100).toFixed(2)+'%{clip-path:'+gap(p)+'}'}).join('')+'}';
 for(const{el,s}of tags){const k=ease3((el.offsetLeft+el.offsetWidth/2+el.parentNode.offsetLeft)/W);s.to.from=(s.to.slot-k*laneAt(s.to.lane))/(1-k)}
 serve.forEach((li,l)=>li.style.top=viewTop+view*laneAt(l)+'px')};
 const opened=()=>pin?(scrollY-pinAt-turn-hold)/pin:0;
-if(!native&&!still.matches)addEventListener('scroll',()=>{const p=opened();work.style.clipPath=p>=1?'none':`circle(${Math.max(0,p)*rad}px at ${px}px ${py}px)`},{passive:true});
-const rim=()=>{const p=opened();if(p<=0||p>=1)return;const r=p*rad,cy=viewTop+py;cx.lineJoin='round';const lines=thin<1?5:8,steps=thin<1?56:120;for(let i=0;i<lines;i++){cx.beginPath();for(let k=0;k<=steps;k++){const a=k/steps*6.2832,q=r+(6+r*.05)*(1+Math.sin(a*(3+i)+time*(1.4+i*.3)+i*2))+4;cx.lineTo(px+Math.cos(a)*q,cy+Math.sin(a)*q)}cx.closePath();cx.strokeStyle=looks[i%6][0];cx.lineWidth=looks[i%6][1]*thin;cx.stroke()}};
+if(!native&&!still.matches)addEventListener('scroll',()=>{const p=opened();work.style.clipPath=p>=1?'none':gap(Math.max(0,p));for(const c of work.children)c.style.opacity=Math.max(0,Math.min(1,(p-.68)/.24))},{passive:true});
 const gather=x=>(1+Math.cos(Math.PI*Math.min(1,x)))/2;
 // height of a strand at x in the hero, and in the diagram
 const tangled=(s,x)=>{x/=join;if(x>=1)return mid;const loose=1-calm,w=s.home*loose+s.lane*.62*calm+loose*(s.a*Math.sin(s.f*x*6.28+s.p+time*s.v)+s.b*Math.sin(s.g*x*6.28+s.q-time*s.v*.8));
@@ -206,9 +211,12 @@ const tangled=(s,x)=>{x/=join;if(x>=1)return mid;const loose=1-calm,w=s.home*loo
 return mid+gather(x)*((up+down)/2*w+(down-up)/2*w*w)};
 const sorted=(s,x)=>{x/=W;const k=ease3(x),o=s.to;return viewTop+view*(laneAt(o.lane)*k+o.from*(1-k)+Math.pow(1-k,1.2)*(o.a*Math.sin(s.f*x*6.28+s.p+time*s.v)+o.b*Math.sin(s.g*x*6.28+s.q-time*s.v*.7)))};
 const turned=s=>smooth(morph*1.22-s.to.late);
-const heightAt=(s,x)=>{const m=turned(s),a=m<1?tangled(s,x):0;return m>0?a*(1-m)+sorted(s,x)*m:a};
+// closed: how far the lines have gathered into the seam. Half of them then leave with the upper edge and half with the lower, loosening into a weave.
+let past=0,closed=0;
+const heightAt=(s,x)=>{const m=turned(s),a=m<1?tangled(s,x):0,y=m>0?a*(1-m)+sorted(s,x)*m:a;if(!closed)return y;
+const i=s.to.side,side=i%2?1:-1,n=s.home*9,{q}=wide(x,past),u=x/W*6.28,weave=Math.min(1,q*4)*(thin<1?9:15)*(1+Math.sin(u*(1.5+i%5*.45)+n+time*(.7+i%3*.25)));return y*(1-closed)+(viewTop+edge(x,past,side)+side*(2+weave))*closed};
 const shape=()=>{span=join+(W*.72-join)*smooth(morph);for(let j=0;j<=N+TAIL;j++)xs[j]=j<=N?j/N*span:span+(j-N)/TAIL*(W+6-span);
-const end=morph>0?N+TAIL:N;for(const s of drawn)for(let j=0;j<=end;j++)s.y[j]=heightAt(s,xs[j])+(j<N?s.d[j]:0)};
+const end=morph>0?N+TAIL:N;for(const s of drawn)for(let j=0;j<=end;j++)s.y[j]=heightAt(s,xs[j])+(j<N?s.d[j]*(1-closed):0)};
 const pointer={x:0,y:0,vy:0,live:false};
 const step=()=>{for(const s of drawn){for(let j=1;j<N;j++){const g=gather(j/N);let f=.24*(s.d[j-1]-2*s.d[j]+s.d[j+1])-.012*s.d[j];
 if(pointer.live){const dx=xs[j]-pointer.x,dy=s.y[j]-pointer.y,near=Math.exp(-(dx*dx+dy*dy)/(5200*thin));f+=near*g*((dy<0?-1:1)*.9+Math.max(-26,Math.min(26,pointer.vy))*.13)}
@@ -216,27 +224,29 @@ s.s[j]=(s.s[j]+f)*.955}for(let j=1;j<N;j++)s.d[j]+=s.s[j];s.d[0]=s.d[1]}pointer.
 // Right of the knot every strand starts out as part of the orange line, then takes on its own colour as it peels away.
 const inks={};const mixInk=(c,t)=>{const h=v=>[1,3,5].map(i=>parseInt(v.slice(i,i+2),16)),a=h(ORANGE),b=h(c);return`rgb(${a.map((v,i)=>Math.round(v+(b[i]-v)*t))})`};
 const paint=()=>{cx.clearRect(0,0,W,HT);cx.lineCap='round';cx.lineJoin='round';const out=morph>0,last=out?N+TAIL:N;cx.save();if(shown<1){cx.beginPath();cx.rect(0,0,shown*(join+8),HT);cx.clip()}
-if(out){const t=smooth(morph*1.5),a=join/W,b=Math.min(1,a+.002+.5*smooth(morph*2));for(const c of[SAGE,WHITE,ORANGE]){const g=inks[c]=cx.createLinearGradient(0,0,W,0);g.addColorStop(0,c);g.addColorStop(a,c);g.addColorStop(b,mixInk(c,t));g.addColorStop(1,mixInk(c,t))}}
+if(out){const t=smooth(morph*1.5),a=join/W,b=Math.min(1,a+.002+.5*smooth(morph*2));const own=1-closed*(1-smooth((past-SEAM)*4));for(const c of[SAGE,WHITE,ORANGE]){const g=inks[c]=cx.createLinearGradient(0,0,W,0),l=mixInk(c,own);g.addColorStop(0,l);g.addColorStop(a,l);g.addColorStop(b,mixInk(c,t*own));g.addColorStop(1,mixInk(c,t*own))}}
 for(const s of drawn){cx.beginPath();cx.moveTo(-4,s.y[0]);for(let j=0;j<last;j++)cx.quadraticCurveTo(xs[j],s.y[j],(xs[j]+xs[j+1])/2,(s.y[j]+s.y[j+1])/2);cx.lineTo(xs[last],s.y[last]);cx.strokeStyle=out?inks[s.color]:s.color;cx.lineWidth=s.width*thin;cx.stroke()}cx.restore()};
 // The words follow the strands: the headline and form step back, problem labels ride their strand, services settle on their line.
 const beat=$('.beat');let worn=-1;const words=()=>{if(morph>0)for(const{el,s}of tags){const x=el.offsetLeft+el.offsetWidth/2+el.parentNode.offsetLeft;el.style.transform=`translateY(${heightAt(s,x).toFixed(1)}px) translateY(-50%)`}
-if(worn===morph)return;worn=morph;hero.classList.toggle('turning',morph>0);const gone=smooth(morph/.42);fades.forEach((el,i)=>{el.style.opacity=1-gone;el.style.transform=gone?`translateY(${(i?40:-40)*gone}px)`:'';el.style.visibility=gone===1?'hidden':''});
+const here=morph+past;if(worn===here)return;worn=here;const leave=1-smooth(past/.24);hero.classList.toggle('turning',morph>0);const gone=smooth(morph/.42);fades.forEach((el,i)=>{el.style.opacity=1-gone;el.style.transform=gone?`translateY(${(i?40:-40)*gone}px)`:'';el.style.visibility=gone===1?'hidden':''});
 const say=smooth((morph-.2)/.13)*(1-smooth((morph-.46)/.12));beat.style.opacity=say;beat.style.visibility=say?'visible':'hidden';beat.style.top=viewTop+view*(thin<1?.62:.7)+'px';beat.style.setProperty('--from-left',thin<1?'var(--g)':join+20+'px');beat.style.translate='0 '+(1-say)*24+'px';
-tags.forEach(({el},i)=>{const t=smooth((morph-.54-i*.04)/.26);el.style.opacity=t;el.style.scale=.8+.2*t;el.style.visibility=t?'visible':'hidden'});
-serve.forEach((el,i)=>{const t=smooth((morph-.58-i*.04)/.24);el.style.opacity=t;el.style.translate=(1-t)*40+'px -100%';el.style.visibility=t?'visible':'hidden'})};
+tags.forEach(({el},i)=>{const t=smooth((morph-.54-i*.04)/.26)*leave;el.style.opacity=t;el.style.scale=.8+.2*t;el.style.visibility=t?'visible':'hidden'});
+serve.forEach((el,i)=>{const t=smooth((morph-.58-i*.04)/.24)*leave;el.style.opacity=t;el.style.translate=(1-t)*40+'px -100%';el.style.visibility=t?'visible':'hidden'})};
 const aim=()=>turn&&!quick.contains(document.activeElement)?Math.max(0,Math.min(1,(scrollY-pinAt-turn*.04)/(turn*.96))):0;
 // A call rides its strand all the way across.
-const beads=()=>{for(const c of calls){let y=mid;if(c.x<join||morph>0)y=heightAt(c.s,Math.max(0,c.x));if(c.x<span){const j=Math.max(0,c.x/span*N),k=Math.min(N-1,Math.floor(j));y+=c.s.d[k]*(1-j+k)+(k+1<N?c.s.d[k+1]:0)*(j-k)}cx.beginPath();cx.arc(c.x,y,7*Math.max(.75,thin),0,6.29);cx.fillStyle=WHITE;cx.fill();cx.lineWidth=3*Math.max(.75,thin);cx.strokeStyle=ORANGE;cx.stroke()}};
+const beads=()=>{if(past>SEAM)return;for(const c of calls){let y=mid;if(c.x<join||morph>0)y=heightAt(c.s,Math.max(0,c.x));if(c.x<span){const j=Math.max(0,c.x/span*N),k=Math.min(N-1,Math.floor(j));y+=(c.s.d[k]*(1-j+k)+(k+1<N?c.s.d[k+1]:0)*(j-k))*(1-closed)}cx.beginPath();cx.arc(c.x,y,7*Math.max(.75,thin),0,6.29);cx.fillStyle=WHITE;cx.fill();cx.lineWidth=3*Math.max(.75,thin);cx.strokeStyle=ORANGE;cx.stroke()}};
 const call=x=>{if(calls.length<14)calls.push({s:drawn[Math.floor(Math.random()*drawn.length)],x})};
 const goal=()=>{if(sent)return 1;const full=[...quick.querySelectorAll('[required]')].filter(i=>i.value.trim()).length;return Math.min(1,Math.max(quick.contains(document.activeElement)?.35:0,full*.5))};
+const part=()=>{past=Math.max(0,Math.min(1,opened()));closed=smooth(past/SEAM)};
 let on=false,last=0,debt=0;
 const frame=n=>{if(!on)return;const dt=Math.min(.05,(n-last)/1000||0);last=n;time+=dt;shown=Math.min(1,shown+dt/.75);calm+=(goal()-calm)*Math.min(1,dt*3);
 // a light glide smooths out wheel steps; it lands exactly on the scroll position
 const to=aim();morph+=(to-morph)*(1-Math.exp(-dt*11));if(Math.abs(to-morph)<.0006)morph=to;if(morph>0)shown=1;
+part();
 debt+=dt*60;while(debt>=1){step();debt--}
 if(time>nextCall){call(0);nextCall=time+2.4}for(const c of calls)c.x+=dt*(c.x<join?join/2.1:Math.max(260,W*.3));calls=calls.filter(c=>c.x<W+12);
-shape();paint();words();beads();rim();requestAnimationFrame(frame)};
-const rest=()=>{measure();hinge();if(!on){morph=aim();shape();paint();words()}};rest();document.fonts.ready.then(rest);const sized=new ResizeObserver(rest);sized.observe(hero);sized.observe($('.pitch'));
+shape();paint();words();beads();requestAnimationFrame(frame)};
+const rest=()=>{measure();hinge();if(!on){morph=aim();part();shape();paint();words()}};rest();document.fonts.ready.then(rest);const sized=new ResizeObserver(rest);sized.observe(hero);sized.observe($('.pitch'));
 let near=true;const wake=()=>{const v=near&&!still.matches&&!window.introOn;if(v&&!on){on=true;last=performance.now();requestAnimationFrame(frame)}else if(!v)on=false};new IntersectionObserver(e=>{near=e[0].isIntersecting;wake()}).observe(hero);addEventListener('introend',wake);
 const spot=e=>{const h=hero.getBoundingClientRect(),x=e.clientX-h.left,y=e.clientY-h.top;if(pointer.live)pointer.vy+=(y-pointer.y)*.5;pointer.x=x;pointer.y=y;pointer.live=x<span+60};
 hero.addEventListener('pointermove',spot);for(const t of['pointerleave','pointercancel'])hero.addEventListener(t,()=>pointer.live=false);hero.addEventListener('pointerup',e=>{if(e.pointerType!=='mouse')pointer.live=false});
